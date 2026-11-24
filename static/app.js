@@ -3,6 +3,8 @@ const ticketList = document.getElementById("ticket-list");
 ticketList.textContent = "Загрузка заявок";
 const ticketForm = document.getElementById("ticket-form");
 
+const statusFilter = document.getElementById("status-filter");
+
 async function submitTicket(event) {
     event.preventDefault();
 
@@ -34,10 +36,20 @@ async function submitTicket(event) {
 ticketForm.addEventListener("submit", submitTicket);
 
 async function loadTickets() {
-    const response = await fetch("/tickets");
+    let url = "/tickets";
+
+    if (statusFilter.value !== "") {
+        url = url + "?status=" + statusFilter.value;
+    }
+
+    const response = await fetch(url);
     const tickets = await response.json();
 
     ticketList.textContent = "";
+    if (tickets.length === 0) {
+        ticketList.textContent = "Нет заявок по выбранному фильтру.";
+        return;
+    }
 
     for (const ticket of tickets) {
         const card = document.createElement("article");
@@ -103,3 +115,4 @@ async function loadTickets() {
 }
 
 loadTickets();
+statusFilter.addEventListener("change", loadTickets);
