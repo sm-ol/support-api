@@ -55,7 +55,50 @@ async function loadTickets() {
         status.textContent = "Статус: " + ticket.status;
         card.appendChild(status);
 
+        const statusSelect = document.createElement("select");
+
+        const newOption = document.createElement("option");
+        newOption.value = "new";
+        newOption.textContent = "Новая";
+        statusSelect.appendChild(newOption);
+
+        const progressOption = document.createElement("option");
+        progressOption.value = "in_progress";
+        progressOption.textContent = "В процессе";
+        statusSelect.appendChild(progressOption);
+
+        const doneOption = document.createElement("option");
+        doneOption.value = "done";
+        doneOption.textContent = "Выполнена";
+        statusSelect.appendChild(doneOption);
+
+        statusSelect.value = ticket.status;
+        statusSelect.addEventListener("change", async function () {
+            const response = await fetch(
+                "/tickets/" + ticket.id + "/status",
+            {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        status: statusSelect.value
+                    })
+            }
+        );
+
+        if (response.status !== 200) {
+            statusSelect.value = ticket.status;
+            status.textContent = "Не удалось изменить статус.";
+            return;
+        }
+
+        await loadTickets();
+    });
+
+        card.appendChild(statusSelect);
         ticketList.appendChild(card);
+
     }
 }
 
