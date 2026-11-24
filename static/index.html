@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявки поддержки</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Заявки поддержки</h1>
+    <p>Создавайте заявки и отслеживайте их статус.</p>
+
+    <form id="ticket-form">
+        <label for="title">Заголовок заявки</label>
+        <input
+            id="title"
+            name="title"
+            type="text"
+            maxlength="100"
+            required
+        >
+
+        <label for="description">Описание проблемы</label>
+        <textarea
+            id="description"
+            name="description"
+            maxlength="2000"
+            rows="4"
+            required
+        ></textarea>
+
+        <button type="submit">Создать заявку</button>
+    </form>
+    <section>
+        <h2>Список заявок</h2>
+        <div id="ticket-list">
+            <p>Заявки пока не загружены.</p>
+        </div>
+    </section>
+    <script src="/static/app.js"></script>
+</body>
+</html>

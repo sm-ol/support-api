@@ -5,11 +5,19 @@ import models
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from typing import Literal
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse("static/index.html")
+        
 @app.get("/health")
 def health_check():
     return {"status": "ok"}       
