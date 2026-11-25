@@ -17,7 +17,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse("static/index.html")
-        
+
 @app.get("/health")
 def health_check():
     return {"status": "ok"}       
@@ -43,11 +43,13 @@ def get_ticket(ticket_id: int):
         return ticket
 
 @app.get("/tickets", response_model=list[TicketRead])
-def get_tickets(status: Literal["new", "in_progress", "done"] | None = None):
+def get_tickets(status: Literal["new", "in_progress", "done"] | None = None, search: str | None = None):
     with Session(engine) as session:
         query = select(models.Ticket).order_by(models.Ticket.id)
         if status is not None:
             query = query.where(models.Ticket.status == status)
+        if search:
+            query = query.where(models.Ticket.title.contains(search, autoescape=True))
         tickets = session.execute(query).scalars().all()
         return tickets
 

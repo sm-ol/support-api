@@ -90,3 +90,43 @@ def test_create_ticket_invalid_data(payload, expected_status, description):
     list_response = client.get("/tickets")
     assert list_response.status_code == 200
     assert list_response.json() == [], description
+
+def test_search_tickets_by_title():
+    first_response = client.post("/tickets", json={"title": "Архитектура", "description": "Переписать"})
+    assert first_response.status_code == 201
+    first_id = first_response.json()["id"]
+    second_response = client.post("/tickets", json={"title": "Замена", "description": "Переписать архитектуру"})
+    assert second_response.status_code == 201
+    second_id = second_response.json()["id"]
+    response = client.get("/tickets", params={"search": "рхитект"})
+    assert response.status_code == 200
+    tickets = response.json()
+    assert [ticket["id"] for ticket in tickets] == [first_id]
+
+def test_search_tickets_with_status():
+    first_response = client.post("/tickets", json={"title": "Архитектура API", "description": "Переписать"})        
+    assert first_response.status_code == 201
+    first_id = first_response.json()["id"]
+    second_response = client.post("/tickets", json={"title": "Архитектура базы", "description": "Обновить"})
+    assert second_response.status_code == 201
+    second_id = second_response.json()["id"] 
+    update_response = client.patch(
+        f"/tickets/{first_id}/status",
+        json={"status": "done"}
+    )
+    assert update_response.status_code == 200   
+    response = client.get(
+        "/tickets",
+        params={"search": "Архитектура", "status": "done"}
+    )
+    assert response.status_code == 200
+    tickets = response.json()
+    assert [ticket["id"] for ticket in tickets] == [first_id]
+
+def test_search_tickets_no_matches():
+    first_response = client.post("/tickets", json={"title": "Принтер", "description": "Не печатает"})
+    assert first_response.status_code == 201
+    response = client.get("/tickets", params={"search": "Монитор"})
+    assert response.status_code == 200
+    tickets = response.json()
+    assert tickets == []

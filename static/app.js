@@ -4,6 +4,8 @@ ticketList.textContent = "Загрузка заявок";
 const ticketForm = document.getElementById("ticket-form");
 
 const statusFilter = document.getElementById("status-filter");
+const searchInput = document.getElementById("search-input");
+const searchButton = document.getElementById("search-button");
 
 async function submitTicket(event) {
     event.preventDefault();
@@ -36,13 +38,17 @@ async function submitTicket(event) {
 ticketForm.addEventListener("submit", submitTicket);
 
 async function loadTickets() {
-    let url = "/tickets";
+    const params = new URLSearchParams();
 
     if (statusFilter.value !== "") {
-        url = url + "?status=" + statusFilter.value;
+        params.set("status", statusFilter.value);
     }
 
-    const response = await fetch(url);
+    if (searchInput.value !== "") {
+        params.set("search", searchInput.value);
+    }
+
+    const response = await fetch("/tickets?" + params.toString());
     const tickets = await response.json();
 
     ticketList.textContent = "";
@@ -116,3 +122,4 @@ async function loadTickets() {
 
 loadTickets();
 statusFilter.addEventListener("change", loadTickets);
+searchButton.addEventListener("click", loadTickets);
